@@ -1,152 +1,430 @@
+/* =====================================================================
+   === BAGIAN 0: RESET & GAYA DASAR HALAMAN ===
+   Fungsi: Menyamakan ukuran, jarak bawaan browser, font, dan warna latar.
+   ===================================================================== */
 * {
     margin: 0;
+    /* Menghapus jarak luar bawaan browser pada semua elemen */
     padding: 0;
+    /* Menghapus jarak dalam bawaan browser pada semua elemen */
     box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* Agar padding & garis tepi tidak menambah lebar kotak */
 }
 
 body {
-    background-color: #f8fafc;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* Jenis huruf modern & rapi */
+    background-color: #f1f5f9;
+    /* Warna latar utama abu-abu kebiruan lembut */
     color: #1e293b;
+    /* Warna teks utama abu-abu gelap agar nyaman dibaca */
+    line-height: 1.5;
+    /* Jarak antarbaris teks */
 }
 
+/* =====================================================================
+   === BAGIAN 1: KERANGKA UTAMA (LAYOUT) & SIDEBAR KIRI ===
+   Fungsi: Membagi layar menjadi menu sidebar di kiri dan konten di kanan.
+   ===================================================================== */
 .layout {
     display: flex;
+    /* Menyusun sidebar dan konten utama bersebelahan ke samping */
     min-height: 100vh;
+    /* Tinggi minimal memenuhi 100% tinggi layar browser */
 }
 
-/* Sidebar Navy Blue */
+/* Panel menu navigasi sebelah kiri */
 .sidebar {
-    width: 240px;
-    background-color: #0b340b;
-    color: #ffffff;
-    padding: 24px 16px;
+    width: 250px;
+    /* Lebar tetap sidebar */
+    background-color: #0b5524;
+    /* Latar biru gelap (hijau army) */
+    color: #f8fafc;
+    /* Warna teks putih lembut */
+    padding: 24px 18px;
+    /* Ruang dalam atas-bawah 24px, kiri-kanan 18px */
     flex-shrink: 0;
+    /* Mencegah sidebar menyempit saat layar mengecil */
 }
 
+/* Pembungkus logo & nama aplikasi di bagian atas sidebar */
 .brand {
     display: flex;
+    /* Menjajarkan gambar logo dan teks ke samping */
     align-items: center;
+    /* Meratakan posisi logo & teks tepat di tengah vertikal */
     gap: 12px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid #1e293b;
-    margin-bottom: 24px;
+    /* Jarak antara gambar logo dan teks */
+    margin-bottom: 32px;
+    /* Jarak ke daftar menu di bawahnya */
 }
 
+/* Pengaturan ukuran gambar logo SIkeuangan */
 .logo {
-    width: 60px;
-    height: 60px;
-    background-color: #10b981;
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 18px;
+    width: 40px;
+    /* Lebar logo */
+    height: 40px;
+    /* Tinggi logo */
+    border-radius: 8px;
+    /* Sudut logo sedikit membulat */
+    object-fit: cover;
+    /* Memastikan gambar proporsional tanpa penyok (ubah ke contain jika terpotong) */
+    flex-shrink: 0;
+    /* Menjaga logo tidak gepeng */
 }
 
 .brand h2 {
     font-size: 18px;
+    /* Ukuran tulisan "SIkeuangan" */
+    font-weight: 700;
+    /* Huruf tebal */
     line-height: 1.2;
 }
 
 .brand p {
-    font-size: 11px;
+    font-size: 12px;
+    /* Ukuran tulisan "Dasbor keuangan sederhana" */
     color: #94a3b8;
+    /* Warna abu-abu terang agar tidak menyaingi judul */
 }
 
+/* Daftar tautan menu di sidebar */
 .menu {
     display: flex;
+    /* Mengatur menu menggunakan flex */
     flex-direction: column;
+    /* Menyusun tautan menu menurun ke bawah */
     gap: 6px;
+    /* Jarak antar menu */
 }
 
 .menu a {
-    text-decoration: none;
     color: #cbd5e1;
+    /* Warna teks menu normal */
+    text-decoration: none;
+    /* Menghilangkan garis bawah bawaan tautan */
     padding: 10px 14px;
+    /* Ruang klik yang lega untuk tiap menu */
     border-radius: 8px;
+    /* Sudut tombol menu membulat */
     font-size: 14px;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
+    /* Animasi halus saat disorot */
 }
 
+/* Efek saat kursor diarahkan ke menu & gaya menu yang sedang aktif */
 .menu a:hover {
     background-color: #1e293b;
+    /* Latar sedikit lebih terang saat kursor di atasnya */
     color: #ffffff;
 }
 
 .menu a.active {
-    background-color: rgba(16, 185, 129, 0.15);
-    color: #34d399;
+    background-color: #10b981;
+    /* Warna hijau zamrud penanda halaman aktif */
+    color: #ffffff;
     font-weight: 600;
-    border-left: 3px solid #10b981;
 }
 
-/* Konten Utama */
+/* =====================================================================
+   === BAGIAN 2: AREA KONTEN UTAMA & HEADER ATAS ===
+   Fungsi: Menampung judul halaman, label peran, kartu, grafik, dan tabel.
+   ===================================================================== */
 .main-content {
     flex: 1;
+    /* Mengambil seluruh sisa ruang layar di sebelah kanan sidebar */
     padding: 28px 32px;
+    /* Ruang pinggir agar konten tidak menempel tepi layar */
+    min-width: 0;
+    /* Mencegah grafik/tabel mendorong lebar halaman keluar layar */
 }
 
+/* Baris judul "Ringkasan Keuangan" & lencana bendahara */
 .topbar {
     display: flex;
+    /* Menjajarkan judul di kiri dan lencana di kanan */
     justify-content: space-between;
+    /* Memberi ruang penuh di antara kiri dan kanan */
     align-items: center;
-    margin-bottom: 28px;
+    /* Posisi tengah secara vertikal */
+    flex-wrap: wrap;
+    /* Turun ke bawah jika layar sempit */
+    gap: 12px;
+    margin-bottom: 24px;
+    /* Jarak ke 3 kartu ringkasan di bawahnya */
 }
 
 .topbar h1 {
-    font-size: 22px;
+    font-size: 24px;
+    /* Ukuran judul halaman utama */
     color: #0f172a;
+    /* Warna navy gelap */
 }
 
+/* Label kotak kecil "Bendahara Tingkat Pertama" */
 .user-badge {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    padding: 8px 14px;
+    background-color: #e2e8f0;
+    /* Latar abu-abu lembut */
+    color: #334155;
+    padding: 6px 14px;
     border-radius: 999px;
+    /* Bentuk kapsul membulat penuh */
     font-size: 13px;
     font-weight: 600;
-    color: #0f172a;
 }
 
-/* Kartu Ringkasan */
+/* =====================================================================
+   === BAGIAN 3: 3 KARTU RINGKASAN ===
+   Fungsi: Menyusun kartu Saldo, Pemasukan, dan Pengeluaran sejajar ke samping.
+   ===================================================================== */
 .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    /* Mode grid untuk menyusun kolom sama lebar */
+    grid-template-columns: repeat(3, 1fr);
+    /* Membagi area menjadi 3 kolom sama besar */
     gap: 20px;
+    /* Jarak kosong antar kartu */
 }
 
 .card {
     background-color: #ffffff;
-    padding: 22px;
-    border-radius: 12px;
+    /* Latar kartu putih bersih */
     border: 1px solid #e2e8f0;
+    /* Garis tepi tipis */
+    border-radius: 12px;
+    /* Sudut membulat */
+    padding: 20px 22px;
+    /* Ruang dalam kartu */
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    /* Bayangan tipis */
 }
 
 .card-label {
+    display: block;
+    /* Membuat teks label menempati satu baris sendiri */
     font-size: 13px;
     color: #64748b;
-    display: block;
+    /* Warna abu-abu untuk nama kartu */
     margin-bottom: 8px;
 }
 
 .card-value {
     font-size: 24px;
+    /* Ukuran besar untuk nominal uang utama */
+    font-weight: 700;
     color: #0f172a;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .card-note {
     font-size: 12px;
+    /* Keterangan kecil di bawah angka */
     color: #64748b;
 }
 
+/* Warna bantu untuk angka/catatan pemasukan (hijau) dan pengeluaran (merah) */
 .positif {
     color: #059669;
 }
 
 .negatif {
     color: #dc2626;
+}
+
+/* =====================================================================
+   === BAGIAN 4: WADAH GRAFIK ANALITIK ===
+   Fungsi: Menata dua kotak grafik (Arus Kas & Pengeluaran) berdampingan.
+   ===================================================================== */
+.charts-grid {
+    display: grid;
+    /* Mengaktifkan mode tata letak grid (baris & kolom) */
+    grid-template-columns: 2fr 1fr;
+    /* Kolom kiri (batang) lebarnya 2x lipat kolom kanan (donat) */
+    gap: 20px;
+    /* Jarak kosong di antara kedua kotak grafik */
+    margin-top: 24px;
+    /* Jarak kosong di atas agar tidak menempel ke 3 kartu */
+}
+
+/* Kotak putih serbaguna untuk membungkus grafik maupun tabel */
+.panel {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    min-width: 0;
+    /* Mencegah isi grafik/tabel mendorong kotak keluar layar */
+}
+
+/* Kepala panel: judul & subjudul di atas grafik/tabel */
+.panel-header {
+    margin-bottom: 18px;
+}
+
+.panel-header h2 {
+    font-size: 16px;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+
+.panel-subtitle {
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* Pembungkus kanvas untuk mengunci tinggi grafik Chart.js */
+.chart-wrapper {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+/* =====================================================================
+   === BAGIAN 5: TABEL RIWAYAT TRANSAKSI ===
+   Fungsi: Menata panel tabel, kolom pencarian, dropdown filter, dan baris data.
+   ===================================================================== */
+.table-section {
+    margin-top: 24px;
+}
+
+/* Kepala tabel: judul di kiri, kontrol filter di kanan */
+.panel-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Wadah untuk kotak pencarian dan dua dropdown filter */
+.table-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Gaya untuk kotak ketik pencarian & menu dropdown */
+.input-control {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #1e293b;
+    background-color: #ffffff;
+    outline: none;
+}
+
+/* Efek saat kotak pencarian atau dropdown sedang diklik/aktif */
+.input-control:focus {
+    border-color: #10b981;
+}
+
+/* Pembungkus tabel agar bisa digeser ke samping di layar sempit */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+/* Baris judul kolom (Tanggal, Keterangan, Kategori, Jenis, Nominal) */
+.data-table th {
+    text-align: left;
+    padding: 12px;
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Sel data pada setiap baris transaksi */
+.data-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+}
+
+/* Efek sorotan saat kursor diarahkan ke baris tabel */
+.data-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Kelas pembantu untuk meratakan kolom Nominal ke kanan */
+.text-right {
+    text-align: right;
+}
+
+/* Gaya khusus untuk angka nominal uang agar tidak patah jadi 2 baris */
+.nominal {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* =====================================================================
+   === BAGIAN 6: LABEL WARNA (BADGE) & PESAN DATA KOSONG ===
+   Fungsi: Mempercantik penanda kategori & jenis transaksi (dipakai oleh script.js).
+   ===================================================================== */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Label hijau untuk Pemasukan */
+.badge-masuk {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+/* Label merah untuk Pengeluaran */
+.badge-keluar {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Label abu-abu untuk Kategori */
+.badge-kategori {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+/* Pesan ketika pencarian/filter tidak menemukan hasil */
+.empty-state {
+    text-align: center;
+    color: #64748b;
+    padding: 24px !important;
+}
+
+/* =====================================================================
+   === BAGIAN 7: PENYESUAIAN LAYAR KECIL (RESPONSIF) ===
+   Fungsi: Mengatur tata letak agar tetap rapi di layar tablet maupun HP.
+   ===================================================================== */
+@media (max-width: 960px) {
+
+    .cards,
+    .charts-grid {
+        grid-template-columns: 1fr;
+        /* Mengubah 3 kartu & 2 grafik menjadi menumpuk 1 kolom */
+    }
+}
+
+@media (max-width: 768px) {
+    .layout {
+        flex-direction: column;
+        /* Sidebar pindah ke atas konten utama di layar sempit */
+    }
+
+    .sidebar {
+        width: 100%;
+        /* Lebar sidebar memenuhi layar */
+    }
 }
