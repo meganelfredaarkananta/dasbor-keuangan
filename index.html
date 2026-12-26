@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMKO - Dasbor keuangan sederhana</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="layout">
+        <!--sidebar kiri-->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo">S</div>
+                <div>
+                    <h2>SIkeuangan</h2>
+                    <p>Dasbor keuangan sederhana</p>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <a href="#" class="active">Dashboard</a>
+                <a href="#">Pemasukan</a>
+                <a href="#">Pengeluaran</a>
+                <a href="#">Manajemen Kas</a>
+                <a href="#">Iuran Anggota</a>
+                <a href="#">Laporan</a>
+            </nav>
+        </aside>
+
+        <!-- konten utama -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1>Ringkasan Keuangan</h1>
+                <div class="user-badge">Bendahara Tingkat Pertama</div>
+            </header>
+
+            <!-- 3 Kartu Ringkasan -->
+            <section class="cards">
+                <div class="card">
+                    <span class="card-label">Total Saldo Kas</span>
+                    <h3 class="card-value">Rp 12.500.000</h3>
+                    <span class="card-note positif">Kas aman & terkendali</span>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Pemasukan Bulan Ini</span>
+                    <h3 class="card-value positif">+ Rp 4.200.000</h3>
+                    <span class="card-note">Dari iuran & donasi</span>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Pengeluaran Bulan Ini</span>
+                    <h3 class="card-value negatif">- Rp 1.850.000</h3>
+                    <span class="card-note">Untuk operasional & kegiatan</span>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
