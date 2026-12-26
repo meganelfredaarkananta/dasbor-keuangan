@@ -34,10 +34,10 @@ body {
 }
 
 .logo {
-    width: 36px;
-    height: 36px;
+    width: 60px;
+    height: 60px;
     background-color: #10b981;
-    border-radius: 8px;
+    border-radius: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
