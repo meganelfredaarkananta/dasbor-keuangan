@@ -41,9 +41,9 @@
             <!-- Menu navigasi vertikal di sidebar -->
             <nav class="menu">
                 <!-- class="active" menandakan halaman yang sedang dibuka saat ini -->
-                <a href="#" class="active">Dashboard</a>
-                <a href="#">Pemasukan</a>
-                <a href="#">Pengeluaran</a>
+                <a href="index.html" class="active">Dashboard</a>
+                <a href="pemasukan.html">Pemasukan</a>
+                <a href="pengeluaran.html">Pengeluaran</a>
                 <a href="#">Manajemen Kas</a>
                 <a href="#">Iuran Anggota</a>
                 <a href="#">Laporan</a>
@@ -63,14 +63,15 @@
 
             <!-- === RUANGAN 1: 3 KARTU RINGKASAN ===
                  Fungsi: Menampilkan ringkasan angka kas utama secara sekilas.
-                 Catatan: Atribut id dipakai oleh script.js untuk mengisi angka otomatis dari data. -->
+                 Catatan: Atribut id dipakai oleh script.js untuk mengisi angka otomatis dari localStorage. -->
             <section class="cards">
                 <!-- Kartu 1: Total saldo kas keseluruhan -->
                 <div class="card">
                     <span class="card-label">Total Saldo Kas</span>
                     <!-- id="total-saldo": tempat JavaScript menulis hasil perhitungan saldo -->
                     <h3 class="card-value" id="total-saldo">Rp 0</h3>
-                    <span class="card-note positif">Kas aman & terkendali</span>
+                    <!-- id="catatan-saldo": berubah otomatis jika saldo bernilai minus -->
+                    <span class="card-note positif" id="catatan-saldo">Kas aman & terkendali</span>
                 </div>
 
                 <!-- Kartu 2: Total pemasukan bulan berjalan -->
@@ -89,63 +90,52 @@
                     <span class="card-note">Untuk operasional & kegiatan</span>
                 </div>
             </section>
-            <!-- Batas akhir Ruangan 1: Semua kartu sudah ditutup supaya grafik tidak terjepit di dalam kartu -->
 
             <!-- === RUANGAN 2: GRAFIK ANALITIK ===
                  Fungsi: Wadah dua grafik interaktif yang akan digambar menggunakan library Chart.js. -->
             <section class="charts-grid">
                 <!-- Panel Kiri: Grafik batang perbandingan arus kas -->
                 <div class="panel">
-                    <!-- Judul dan subjudul kotak grafik -->
                     <div class="panel-header">
                         <h2>Arus Kas 6 Bulan Terakhir</h2>
                         <span class="panel-subtitle">Pemasukan vs Pengeluaran (Jul - Des 2026)</span>
                     </div>
-                    <!-- Pembungkus grafik untuk mengontrol tinggi dan ukuran responsif -->
                     <div class="chart-wrapper">
-                        <!-- Kanvas kosong tempat Chart.js menggambar grafik batang -->
                         <canvas id="grafikArusKas"></canvas>
                     </div>
                 </div>
 
                 <!-- Panel Kanan: Grafik donat proporsi pengeluaran -->
                 <div class="panel">
-                    <!-- Judul dan subjudul kotak grafik -->
                     <div class="panel-header">
                         <h2>Komposisi Pengeluaran</h2>
                         <span class="panel-subtitle">Berdasarkan kategori</span>
                     </div>
-                    <!-- Pembungkus grafik donat -->
                     <div class="chart-wrapper">
-                        <!-- Kanvas kosong tempat Chart.js menggambar grafik donat -->
                         <canvas id="grafikPengeluaran"></canvas>
                     </div>
                 </div>
             </section>
-            <!-- Batas akhir Ruangan 2 -->
 
             <!-- === RUANGAN 3: TABEL RIWAYAT TRANSAKSI ===
-                 Fungsi: Menampilkan daftar transaksi lengkap beserta fitur cari dan filter. -->
+                 Fungsi: Menampilkan gabungan data pemasukan & pengeluaran lengkap beserta fitur cari dan filter. -->
             <section class="panel table-section">
-                <!-- Bagian atas tabel: Judul di kiri, kolom cari & dropdown filter di kanan -->
                 <div class="panel-header panel-header-flex">
                     <div>
                         <h2>Riwayat Transaksi</h2>
-                        <!-- id="jumlah-transaksi": teks hitungan otomatis (misal: "Menampilkan 14 dari 14 transaksi") -->
                         <span class="panel-subtitle" id="jumlah-transaksi">Memuat data...</span>
                     </div>
 
                     <!-- Kumpulan kontrol pencarian & penyaringan data -->
                     <div class="table-controls">
-                        <!-- Kotak ketik untuk mencari transaksi berdasarkan keterangan/kategori -->
-                        <input type="text" id="cari-transaksi" class="input-control" placeholder="Cari keterangan...">
-                        <!-- Dropdown filter berdasarkan jenis transaksi (masuk / keluar) -->
+                        <!-- Sekarang bisa mencari berdasarkan nama, keterangan, atau kategori -->
+                        <input type="text" id="cari-transaksi" class="input-control"
+                            placeholder="Cari nama atau keterangan...">
                         <select id="filter-jenis" class="input-control">
                             <option value="semua">Semua Jenis</option>
                             <option value="Pemasukan">Pemasukan</option>
                             <option value="Pengeluaran">Pengeluaran</option>
                         </select>
-                        <!-- Dropdown filter berdasarkan bulan transaksi -->
                         <select id="filter-bulan" class="input-control">
                             <option value="semua">Semua Bulan</option>
                             <option value="2026-12">Desember 2026</option>
@@ -158,32 +148,27 @@
                     </div>
                 </div>
 
-                <!-- Pembungkus tabel agar bisa digeser ke samping di layar HP/sempit -->
                 <div class="table-wrapper">
                     <table class="data-table">
-                        <!-- Kepala tabel (nama-nama kolom) -->
                         <thead>
                             <tr>
                                 <th>Tanggal</th>
+                                <!-- Kolom baru untuk menampilkan nama penyetor / pelaku -->
+                                <th>Nama</th>
                                 <th>Keterangan</th>
                                 <th>Kategori</th>
                                 <th>Jenis</th>
-                                <!-- class="text-right" membuat judul dan angka nominal rata kanan -->
                                 <th class="text-right">Nominal</th>
                             </tr>
                         </thead>
-                        <!-- Badan tabel sengaja kosong; baris data akan diisi otomatis oleh script.js -->
                         <tbody id="tabel-transaksi"></tbody>
                     </table>
                 </div>
             </section>
-            <!-- Batas akhir Ruangan 3 -->
 
         </main>
     </div>
 
-    <!-- === BAGIAN: PEMANGGIL JAVASCRIPT ===
-         Diletakkan di paling bawah agar seluruh elemen HTML selesai dimuat lebih dulu. -->
     <!-- Memuat library Chart.js dari internet (CDN) supaya bisa menggambar grafik -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Menghubungkan file logika buatan sendiri (script.js); harus di bawah Chart.js -->

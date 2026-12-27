@@ -428,3 +428,124 @@ body {
         /* Lebar sidebar memenuhi layar */
     }
 }
+
+/* =====================================================================
+   === BAGIAN 8: FORM INPUT & TOMBOL AKSI (PEMASUKAN / PENGELUARAN) ===
+   Fungsi: Menata kotak isian form, tombol simpan, tombol hapus, dan pesan status.
+   ===================================================================== */
+/* Tata letak grid 3 kolom untuk input tanggal, nominal, dan kategori */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+/* Wadah satu pasangan label + kotak input agar tersusun rapi ke bawah */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+/* Membuat lebar kotak input memenuhi kolom form-nya tanpa mengganggu filter tabel */
+.form-group .input-control {
+    width: 100%;
+}
+
+/* Membuat satu baris form membentang penuh dari kolom kiri ke kanan */
+.form-full {
+    grid-column: 1 / -1;
+}
+
+/* Wadah tombol simpan dan pesan pemberitahuan di sebelahnya */
+.form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+/* Tombol utama hijau untuk menyimpan data */
+.btn-primary {
+    background-color: #10b981;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #059669;
+}
+
+/* Tombol kecil merah lembut untuk menghapus satu baris data */
+.btn-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-danger:hover {
+    background-color: #fecaca;
+}
+
+/* Teks pemberitahuan singkat setelah menyimpan atau jika isian belum valid */
+.form-feedback {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-feedback.sukses {
+    color: #059669;
+}
+
+.form-feedback.error {
+    color: #dc2626;
+}
+
+/* Kelas pembantu untuk meratakan kolom Aksi ke tengah */
+.text-center {
+    text-align: center;
+}
+
+/* Responsif: di layar HP/tablet, 3 kolom form berubah menumpuk 1 kolom */
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =====================================================================
+   === BAGIAN 9: PERBAIKAN PERATAAN JUDUL KOLOM TABEL ===
+   Fungsi: Membuat aturan rata kanan & rata tengah lebih "kuat" dari
+   aturan bawaan .data-table th, sehingga judul kolom sejajar dengan isinya.
+   ===================================================================== */
+
+/* Menyejajarkan judul kolom "NOMINAL" ke kanan tepat di atas angka uang */
+.data-table th.text-right {
+    text-align: right;
+}
+
+/* Menyejajarkan judul kolom "AKSI" ke tengah tepat di atas tombol "Hapus" */
+.data-table th.text-center {
+    text-align: center;
+}
