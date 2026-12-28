@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk - SIkeuangan</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #ecfdf5 100%);
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+        }
+
+        .login-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .login-logo {
+            width: 52px;
+            height: 52px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .login-brand h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: #0f172a;
+        }
+
+        .login-brand p {
+            margin: 2px 0 0;
+            font-size: 0.86rem;
+            color: #64748b;
+        }
+
+        .alert-box {
+            display: none;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        .alert-box.show {
+            display: block;
+        }
+
+        .alert-box.error {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+
+        .alert-box.warn {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        .alert-box.ok {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: #0f172a;
+            background-color: #ffffff;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .field input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 78px;
+        }
+
+        .toggle-pass {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 6px;
+        }
+
+        .toggle-pass:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .btn-login {
+            width: 100%;
+            margin-top: 4px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            background-color: #10b981;
+            color: #ffffff;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .btn-login:hover {
+            background-color: #059669;
+        }
+
+        .btn-login:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .login-foot {
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+            line-height: 1.45;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="login-card">
+        <div class="login-brand">
+            <img src="LOGO SIkeuangan.jpeg" alt="Logo SIkeuangan" class="login-logo">
+            <div>
+                <h1>SIkeuangan</h1>
+                <p>Masuk sebagai Bendahara</p>
+            </div>
+        </div>
+
+        <div id="alert-box" class="alert-box" role="alert"></div>
+
+        <form id="form-login" class="form-stack">
+            <div class="field">
+                <label for="input-email">Email</label>
+                <input type="email" id="input-email" placeholder="bendahara@contoh.com" autocomplete="email" required>
+            </div>
+
+            <div class="field">
+                <label for="input-password">Password</label>
+                <div class="password-wrap">
+                    <input type="password" id="input-password" placeholder="Masukkan password"
+                        autocomplete="current-password" required>
+                    <button type="button" class="toggle-pass" id="btn-toggle-pass">Lihat</button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login" id="btn-login">Masuk ke Dashboard</button>
+        </form>
+
+        <div class="login-foot">
+            Akses dikhususkan untuk pengelola keuangan.<br>
+            Data tersimpan aman di database Supabase.
+        </div>
+    </main>
+
+    <!-- Library Supabase JS v2 (harus dimuat sebelum supabase-config.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script>
+        const alertBox = document.getElementById("alert-box");
+        const formLogin = document.getElementById("form-login");
+        const btnLogin = document.getElementById("btn-login");
+        const inputEmail = document.getElementById("input-email");
+        const inputPassword = document.getElementById("input-password");
+        const btnToggle = document.getElementById("btn-toggle-pass");
+
+        function showAlert(teks, tipe) {
+            alertBox.textContent = teks;
+            alertBox.className = `alert-box show ${tipe}`;
+        }
+
+        btnToggle.addEventListener("click", () => {
+            const sedangSembunyi = inputPassword.type === "password";
+            inputPassword.type = sedangSembunyi ? "text" : "password";
+            btnToggle.textContent = sedangSembunyi ? "Tutup" : "Lihat";
+        });
+
+        async function cekStatusAwal() {
+            if (typeof window.SIK === "undefined") {
+                showAlert("File supabase-config.js tidak ditemukan atau gagal dimuat.", "error");
+                btnLogin.disabled = true;
+                return;
+            }
+
+            if (!window.SIK.isConfigured()) {
+                showAlert(
+                    "Isi SUPABASE_URL dan SUPABASE_KEY di file supabase-config.js terlebih dahulu sebelum login.",
+                    "warn"
+                );
+                return;
+            }
+
+            if (!window.SIK.client) {
+                showAlert(
+                    "Library Supabase gagal dimuat dari internet. Periksa koneksi lalu muat ulang halaman.",
+                    "error"
+                );
+                return;
+            }
+
+            const session = await window.SIK.getSession();
+            if (session) {
+                window.location.replace("index.html");
+            }
+        }
+
+        formLogin.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            alertBox.className = "alert-box";
+
+            const email = inputEmail.value.trim();
+            const password = inputPassword.value;
+
+            if (!email || !password) {
+                showAlert("Isi email dan password terlebih dahulu.", "error");
+                return;
+            }
+
+            btnLogin.disabled = true;
+            btnLogin.textContent = "Memeriksa akun...";
+
+            try {
+                await window.SIK.signIn(email, password);
+                showAlert("Berhasil masuk! Mengalihkan ke Dashboard...", "ok");
+                window.location.replace("index.html");
+            } catch (error) {
+                showAlert(error.message || "Gagal masuk. Periksa email dan password.", "error");
+                btnLogin.disabled = false;
+                btnLogin.textContent = "Masuk ke Dashboard";
+            }
+        });
+
+        cekStatusAwal();
+    </script>
+</body>
+
+</html>

@@ -1,45 +1,36 @@
 /* =====================================================================
-   === BAGIAN 1: PENGATURAN PENYIMPANAN (localStorage) ===
-   Fungsi: Menentukan "nama laci" di browser agar Dashboard, Pemasukan,
-           dan Pengeluaran membaca serta menulis ke tempat yang sama.
+   === BAGIAN 1: DATA PEMASUKAN & STATUS HALAMAN (Supabase) ===
+   Fungsi: Menyimpan sementara daftar transaksi berjenis "Pemasukan"
+           yang diambil dari tabel "transaksi" di Supabase lewat window.SIK.
    ===================================================================== */
-const STORAGE_KEY = "simko_transaksi";
 const BULAN_INI = "2026-12";
 
-// Membaca seluruh daftar transaksi dari localStorage
-function ambilSemuaTransaksi() {
-    try {
-        const dataTersimpan = localStorage.getItem(STORAGE_KEY);
-        if (!dataTersimpan) return []; // Jika laci masih kosong, kembalikan daftar kosong
-        const hasil = JSON.parse(dataTersimpan);
-        return Array.isArray(hasil) ? hasil : [];
-    } catch (error) {
-        return [];
-    }
-}
-
-// Menyimpan kembali seluruh daftar transaksi ke localStorage dalam bentuk teks JSON
-function simpanSemuaTransaksi(daftar) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(daftar));
-}
+let semuaPemasukan = [];
+let sudahLogin = false;
+let sedangMemuat = false;
+let sedangMenyimpan = false;
+let timerPesan = null;
 
 /* =====================================================================
-   === BAGIAN 2: FUNGSI BANTU (FORMATTER) ===
+   === BAGIAN 2: FUNGSI BANTU (FORMATTER & STATUS TABEL) ===
    Fungsi: Mengubah angka mentah menjadi Rupiah, format tanggal rapi,
-           serta mengisi tanggal hari ini otomatis di kotak tanggal.
+           mengisi tanggal hari ini, dan menampilkan pesan status.
    ===================================================================== */
 function formatRupiah(angka) {
+    const nilaiBersih = !Number.isFinite(angka) || angka === 0 ? 0 : angka;
     return new Intl.NumberFormat("id-ID", {
         style: "currency",
         currency: "IDR",
         minimumFractionDigits: 0,
         maximumFractionDigits: 0
-    }).format(angka);
+    }).format(nilaiBersih);
 }
 
 function formatTanggal(tanggalStr) {
+    if (!tanggalStr || !tanggalStr.includes("-")) return "-";
     const [tahun, bulan, hari] = tanggalStr.split("-").map(Number);
     const namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    if (!tahun || !bulan || !hari || !namaBulan[bulan - 1]) return tanggalStr;
     return `${hari} ${namaBulan[bulan - 1]} ${tahun}`;
 }
 
@@ -55,33 +46,45 @@ function isiTanggalHariIni() {
 // Menampilkan pesan singkat di sebelah tombol "Simpan Pemasukan"
 function tampilkanPesan(teks, tipe) {
     const elemen = document.getElementById("pesan-form");
+    if (timerPesan) clearTimeout(timerPesan);
     elemen.textContent = teks;
     elemen.className = `form-feedback ${tipe}`;
-    // Kosongkan pesan otomatis setelah 3 detik
-    setTimeout(() => {
+    // Kosongkan pesan otomatis setelah 4 detik
+    timerPesan = setTimeout(() => {
         if (elemen.textContent === teks) {
             elemen.textContent = "";
             elemen.className = "form-feedback";
         }
-    }, 3000);
+    }, 4000);
+}
+
+function tampilkanStatusTabel(teks) {
+    const tbody = document.getElementById("tabel-pemasukan");
+    tbody.innerHTML = "";
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6; // 6 kolom: Tanggal, Nama, Keterangan, Kategori, Nominal, Aksi
+    td.className = "empty-state";
+    td.textContent = teks;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
 }
 
 /* =====================================================================
    === BAGIAN 3: PERHITUNGAN KARTU & TABEL PEMASUKAN ===
-   Fungsi: Mengambil khusus data berjenis "Pemasukan", lalu menampilkannya
-           di 3 kartu ringkasan dan tabel riwayat pemasukan.
+   Fungsi: Merender 3 kartu ringkasan dan tabel riwayat pemasukan
+           dari data yang sudah diambil dari Supabase.
    ===================================================================== */
 function renderHalamanPemasukan() {
-    // Ambil semua transaksi, lalu saring hanya yang jenisnya "Pemasukan"
-    const semuaPemasukan = ambilSemuaTransaksi().filter((item) => item.jenis === "Pemasukan");
-
     // --- Hitung 3 kartu ringkasan ---
     let totalSemua = 0;
     let totalBulanIni = 0;
 
     semuaPemasukan.forEach((item) => {
-        totalSemua += item.nominal;
-        if (item.tanggal.startsWith(BULAN_INI)) totalBulanIni += item.nominal;
+        const nominal = Number(item.nominal) || 0;
+        const tanggal = item.tanggal || "";
+        totalSemua += nominal;
+        if (tanggal.startsWith(BULAN_INI)) totalBulanIni += nominal;
     });
 
     document.getElementById("pemasukan-total-semua").textContent = formatRupiah(totalSemua);
@@ -96,8 +99,12 @@ function renderHalamanPemasukan() {
             (item.keterangan || "").toLowerCase().includes(kataKunci) ||
             (item.kategori || "").toLowerCase().includes(kataKunci)
         )
-        // Urutkan dari tanggal terbaru ke terlama
-        .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        // Urutkan dari tanggal terbaru ke terlama, lalu waktu input terbaru
+        .sort((a, b) => {
+            const bandingTgl = (b.tanggal || "").localeCompare(a.tanggal || "");
+            if (bandingTgl !== 0) return bandingTgl;
+            return (b.createdAt || "").localeCompare(a.createdAt || "");
+        });
 
     const tbody = document.getElementById("tabel-pemasukan");
     tbody.innerHTML = "";
@@ -110,16 +117,11 @@ function renderHalamanPemasukan() {
 
     // Tampilkan pesan jika belum ada data atau hasil pencarian kosong
     if (hasilFilter.length === 0) {
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 6; // Sekarang ada 6 kolom (Tanggal, Nama, Keterangan, Kategori, Nominal, Aksi)
-        td.className = "empty-state";
-        td.textContent =
+        tampilkanStatusTabel(
             semuaPemasukan.length === 0
-                ? "Belum ada catatan pemasukan. Silakan isi form di atas."
-                : "Tidak ada pemasukan yang cocok dengan pencarian.";
-        tr.appendChild(td);
-        tbody.appendChild(tr);
+                ? "Belum ada catatan pemasukan di database. Silakan isi form di atas."
+                : "Tidak ada pemasukan yang cocok dengan pencarian."
+        );
         return;
     }
 
@@ -130,31 +132,31 @@ function renderHalamanPemasukan() {
         const tdTanggal = document.createElement("td");
         tdTanggal.textContent = formatTanggal(item.tanggal);
 
-        // Kolom baru: Nama penyetor / sumber (tampilkan "-" untuk data lama tanpa nama)
+        // Nama penyetor / sumber
         const tdNama = document.createElement("td");
         tdNama.textContent = item.nama || "-";
 
         const tdKeterangan = document.createElement("td");
-        tdKeterangan.textContent = item.keterangan;
+        tdKeterangan.textContent = item.keterangan || "-";
 
         const tdKategori = document.createElement("td");
         const badgeKategori = document.createElement("span");
         badgeKategori.className = "badge badge-kategori";
-        badgeKategori.textContent = item.kategori;
+        badgeKategori.textContent = item.kategori || "Lainnya";
         tdKategori.appendChild(badgeKategori);
 
         const tdNominal = document.createElement("td");
         tdNominal.className = "text-right nominal positif";
-        tdNominal.textContent = `+ ${formatRupiah(item.nominal)}`;
+        tdNominal.textContent = `+ ${formatRupiah(Number(item.nominal) || 0)}`;
 
-        // Kolom Aksi berisi tombol Hapus untuk menghapus catatan berdasarkan ID uniknya
+        // Kolom Aksi berisi tombol Hapus untuk menghapus catatan dari Supabase berdasarkan ID
         const tdAksi = document.createElement("td");
         tdAksi.className = "text-center";
         const btnHapus = document.createElement("button");
         btnHapus.type = "button";
         btnHapus.className = "btn-danger";
         btnHapus.textContent = "Hapus";
-        btnHapus.addEventListener("click", () => hapusTransaksi(item.id));
+        btnHapus.addEventListener("click", () => hapusTransaksi(item.id, btnHapus));
         tdAksi.appendChild(btnHapus);
 
         tr.append(tdTanggal, tdNama, tdKeterangan, tdKategori, tdNominal, tdAksi);
@@ -163,20 +165,45 @@ function renderHalamanPemasukan() {
 }
 
 /* =====================================================================
-   === BAGIAN 4: TAMBAH & HAPUS DATA ===
-   Fungsi: Memproses pengiriman form (beserta nama penyetor) dan penghapusan baris.
+   === BAGIAN 4: AMBIL, TAMBAH & HAPUS DATA KE SUPABASE ===
+   Fungsi: Menjalankan operasi async ke tabel "transaksi" Supabase.
    ===================================================================== */
-function tambahPemasukan(event) {
+async function muatUlangPemasukan() {
+    if (!sudahLogin || sedangMemuat || sedangMenyimpan) return;
+    sedangMemuat = true;
+
+    const infoJumlah = document.getElementById("jumlah-pemasukan");
+    infoJumlah.textContent = "Memuat data dari Supabase...";
+    if (semuaPemasukan.length === 0) {
+        tampilkanStatusTabel("Memuat data pemasukan...");
+    }
+
+    try {
+        const semuaTransaksi = await window.SIK.fetchAllTransaksi();
+        semuaPemasukan = semuaTransaksi.filter((item) => item.jenis === "Pemasukan");
+        renderHalamanPemasukan();
+    } catch (error) {
+        console.error("Gagal memuat pemasukan dari Supabase:", error);
+        infoJumlah.textContent = "Gagal memuat data dari Supabase";
+        tampilkanStatusTabel(error?.message || "Tidak bisa mengambil data. Periksa koneksi internet.");
+    } finally {
+        sedangMemuat = false;
+    }
+}
+
+async function tambahPemasukan(event) {
     event.preventDefault(); // Mencegah halaman me-reload sendiri saat tombol submit diklik
+    if (!sudahLogin || sedangMenyimpan) return;
 
     const tanggal = document.getElementById("input-tanggal").value;
     const nominal = Number(document.getElementById("input-nominal").value);
+    const nominalBulat = Math.round(nominal);
     const kategori = document.getElementById("input-kategori").value;
     const nama = document.getElementById("input-nama").value.trim();
     const keterangan = document.getElementById("input-keterangan").value.trim();
 
     // Validasi sederhana agar tidak ada data kosong atau nominal minus/nol
-    if (!tanggal || !nama || !keterangan || !Number.isFinite(nominal) || nominal <= 0) {
+    if (!tanggal || !nama || !keterangan || !Number.isFinite(nominal) || nominalBulat <= 0) {
         tampilkanPesan("Lengkapi semua kolom dengan nominal lebih dari 0.", "error");
         return;
     }
@@ -185,43 +212,108 @@ function tambahPemasukan(event) {
     const transaksiBaru = {
         id: `TRX-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         tanggal,
-        nama, // Menyimpan nama penyetor / sumber ke localStorage
+        nama,
         keterangan,
         kategori,
         jenis: "Pemasukan",
-        nominal
+        nominal: nominalBulat
     };
 
-    // Tambahkan ke daftar yang sudah ada lalu simpan kembali ke localStorage
-    const daftar = ambilSemuaTransaksi();
-    daftar.push(transaksiBaru);
-    simpanSemuaTransaksi(daftar);
+    const btnSimpan =
+        document.getElementById("btn-simpan-pemasukan") ||
+        document.querySelector("#form-pemasukan button[type='submit']");
 
-    // Kosongkan nama, keterangan, dan nominal agar siap input berikutnya
-    document.getElementById("input-nama").value = "";
-    document.getElementById("input-keterangan").value = "";
-    document.getElementById("input-nominal").value = "";
+    sedangMenyimpan = true;
+    if (btnSimpan) {
+        btnSimpan.disabled = true;
+        btnSimpan.textContent = "Menyimpan...";
+    }
 
-    // Perbarui tampilan kartu & tabel, lalu beri pesan sukses
-    renderHalamanPemasukan();
-    tampilkanPesan("Pemasukan berhasil disimpan!", "sukses");
+    try {
+        await window.SIK.insertTransaksi(transaksiBaru);
+
+        // Tambahkan langsung ke daftar di layar agar langsung tampil tanpa tunggu fetch ulang
+        semuaPemasukan.unshift({
+            ...transaksiBaru,
+            createdAt: new Date().toISOString()
+        });
+
+        // Kosongkan nama, keterangan, dan nominal agar siap input berikutnya
+        document.getElementById("input-nama").value = "";
+        document.getElementById("input-keterangan").value = "";
+        document.getElementById("input-nominal").value = "";
+
+        renderHalamanPemasukan();
+        tampilkanPesan("Pemasukan berhasil disimpan ke Supabase!", "sukses");
+    } catch (error) {
+        console.error("Gagal menyimpan pemasukan ke Supabase:", error);
+        tampilkanPesan(error?.message || "Gagal menyimpan ke Supabase. Coba lagi.", "error");
+    } finally {
+        sedangMenyimpan = false;
+        if (btnSimpan) {
+            btnSimpan.disabled = false;
+            btnSimpan.textContent = "Simpan Pemasukan";
+        }
+    }
 }
 
-function hapusTransaksi(idTarget) {
-    const yakin = confirm("Yakin ingin menghapus catatan pemasukan ini?");
+async function hapusTransaksi(idTarget, btnHapus) {
+    if (!sudahLogin || !btnHapus || btnHapus.disabled) return;
+    const yakin = confirm("Yakin ingin menghapus catatan pemasukan ini dari database?");
     if (!yakin) return;
 
-    // Sisakan semua data selain ID yang ingin dihapus (data Pengeluaran tetap aman)
-    const daftarBaru = ambilSemuaTransaksi().filter((item) => item.id !== idTarget);
-    simpanSemuaTransaksi(daftarBaru);
-    renderHalamanPemasukan();
+    btnHapus.disabled = true;
+    btnHapus.textContent = "Menghapus...";
+
+    try {
+        await window.SIK.deleteTransaksi(idTarget);
+        semuaPemasukan = semuaPemasukan.filter((item) => item.id !== idTarget);
+        renderHalamanPemasukan();
+        tampilkanPesan("Catatan pemasukan berhasil dihapus.", "sukses");
+    } catch (error) {
+        console.error("Gagal menghapus pemasukan di Supabase:", error);
+        btnHapus.disabled = false;
+        btnHapus.textContent = "Hapus";
+        alert(`Gagal menghapus data: ${error?.message || "Periksa koneksi internet."}`);
+    }
 }
 
 /* =====================================================================
-   === BAGIAN 5: JALANKAN SAAT HALAMAN DIBUKA ===
+   === BAGIAN 5: INISIALISASI & EVENT LISTENER ===
    ===================================================================== */
-isiTanggalHariIni();
-renderHalamanPemasukan();
+async function inisialisasiPemasukan() {
+    isiTanggalHariIni();
+
+    if (typeof window.SIK === "undefined") {
+        document.getElementById("jumlah-pemasukan").textContent = "Konfigurasi Supabase belum dimuat";
+        tampilkanStatusTabel("Pastikan file supabase-config.js berada di folder yang sama.");
+        return;
+    }
+
+    try {
+        const session = await window.SIK.requireAuth();
+        if (!session) return; // Belum login -> otomatis diarahkan ke login.html
+
+        sudahLogin = true;
+        await muatUlangPemasukan();
+    } catch (error) {
+        console.error("Gagal memeriksa sesi login:", error);
+        document.getElementById("jumlah-pemasukan").textContent = "Gagal memeriksa sesi login";
+        tampilkanStatusTabel(error?.message || "Terjadi kendala saat menghubungkan ke Supabase.");
+    }
+}
 
 document.getElementById("form-pemasukan").addEventListener("submit", tambahPemasukan);
-document.getElementById("cari-pemasukan").addEventListener("input", renderHalamanPemasukan);
+document.getElementById("cari-pemasukan").addEventListener("input", () => {
+    if (sudahLogin && !sedangMemuat) renderHalamanPemasukan();
+});
+
+// Sinkronisasi ulang saat kembali dari cache browser atau berpindah tab
+window.addEventListener("pageshow", (event) => {
+    if (event.persisted && sudahLogin) muatUlangPemasukan();
+});
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && sudahLogin) muatUlangPemasukan();
+});
+
+inisialisasiPemasukan();

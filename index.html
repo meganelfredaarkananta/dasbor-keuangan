@@ -44,9 +44,9 @@
                 <a href="index.html" class="active">Dashboard</a>
                 <a href="pemasukan.html">Pemasukan</a>
                 <a href="pengeluaran.html">Pengeluaran</a>
-                <a href="#">Manajemen Kas</a>
-                <a href="#">Iuran Anggota</a>
-                <a href="#">Laporan</a>
+                <a href="manajemen kas.html">Manajemen Kas</a>
+                <a href="iuran anggota.html">Iuran Anggota</a>
+                <a href="laporan.html">Laporan</a>
             </nav>
         </aside>
 
@@ -54,7 +54,7 @@
              Fungsi: Menampung judul halaman, 3 kartu ringkasan, 2 grafik, dan tabel transaksi. -->
         <main class="main-content">
 
-            <!-- Header atas halaman (judul & label peran pengguna) -->
+            <!-- Header atas halaman (judul & label peran pengguna; tombol Keluar otomatis dipasang supabase-config.js) -->
             <header class="topbar">
                 <h1>Ringkasan Keuangan</h1>
                 <!-- Lencana/label keterangan akun yang sedang digunakan -->
@@ -63,7 +63,7 @@
 
             <!-- === RUANGAN 1: 3 KARTU RINGKASAN ===
                  Fungsi: Menampilkan ringkasan angka kas utama secara sekilas.
-                 Catatan: Atribut id dipakai oleh script.js untuk mengisi angka otomatis dari localStorage. -->
+                 Catatan: Atribut id dipakai oleh script.js untuk mengisi angka otomatis dari Supabase. -->
             <section class="cards">
                 <!-- Kartu 1: Total saldo kas keseluruhan -->
                 <div class="card">
@@ -123,12 +123,12 @@
                 <div class="panel-header panel-header-flex">
                     <div>
                         <h2>Riwayat Transaksi</h2>
-                        <span class="panel-subtitle" id="jumlah-transaksi">Memuat data...</span>
+                        <span class="panel-subtitle" id="jumlah-transaksi">Memeriksa sesi login...</span>
                     </div>
 
                     <!-- Kumpulan kontrol pencarian & penyaringan data -->
                     <div class="table-controls">
-                        <!-- Sekarang bisa mencari berdasarkan nama, keterangan, atau kategori -->
+                        <!-- Bisa mencari berdasarkan nama, keterangan, atau kategori -->
                         <input type="text" id="cari-transaksi" class="input-control"
                             placeholder="Cari nama atau keterangan...">
                         <select id="filter-jenis" class="input-control">
@@ -153,7 +153,7 @@
                         <thead>
                             <tr>
                                 <th>Tanggal</th>
-                                <!-- Kolom baru untuk menampilkan nama penyetor / pelaku -->
+                                <!-- Menampilkan nama penyetor / pelaku -->
                                 <th>Nama</th>
                                 <th>Keterangan</th>
                                 <th>Kategori</th>
@@ -171,7 +171,11 @@
 
     <!-- Memuat library Chart.js dari internet (CDN) supaya bisa menggambar grafik -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Menghubungkan file logika buatan sendiri (script.js); harus di bawah Chart.js -->
+    <!-- Library Supabase JS v2 (harus dimuat sebelum supabase-config.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Konfigurasi koneksi Supabase & penjaga login (window.SIK) -->
+    <script src="supabase-config.js"></script>
+    <!-- Menghubungkan file logika buatan sendiri (script.js); harus paling bawah -->
     <script src="script.js"></script>
 </body>
 

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iuran Anggota - SIkeuangan</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .iuran-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .iuran-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .iuran-hint {
+            font-size: 0.82rem;
+            color: #64748b;
+            line-height: 1.45;
+        }
+
+        .progress-wrap {
+            margin: 12px 0 16px;
+        }
+
+        .progress-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.86rem;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #10b981;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .member-sub {
+            display: block;
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .status-note-warn {
+            display: block;
+            font-size: 0.74rem;
+            color: #d97706;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .status-note-muted {
+            display: block;
+            font-size: 0.74rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .aksi-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+
+        .btn-outline-danger {
+            background-color: #ffffff;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #fef2f2;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 460px;
+            background-color: #ffffff;
+            border-radius: 14px;
+            padding: 22px 24px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .modal-head h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: #0f172a;
+        }
+
+        .modal-close {
+            border: none;
+            background: transparent;
+            font-size: 1.5rem;
+            line-height: 1;
+            color: #64748b;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        .modal-close:hover {
+            color: #0f172a;
+        }
+
+        .modal-summary {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.88rem;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            margin-top: 3px;
+            accent-color: #10b981;
+            cursor: pointer;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 900px) {
+            .iuran-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="LOGO SIkeuangan.jpeg" alt="Logo SIMKO" class="logo">
+                <div>
+                    <h2>SIkeuangan</h2>
+                    <p>Dasbor keuangan sederhana</p>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <a href="index.html">Dashboard</a>
+                <a href="pemasukan.html">Pemasukan</a>
+                <a href="pengeluaran.html">Pengeluaran</a>
+                <a href="manajemen kas.html">Manajemen Kas</a>
+                <a href="iuran anggota.html" class="active">Iuran Anggota</a>
+                <a href="laporan.html">Laporan</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <h1>Iuran Anggota</h1>
+                <div class="user-badge">Bendahara Tingkat Pertama</div>
+            </header>
+
+            <section class="cards">
+                <div class="card">
+                    <span class="card-label">Iuran Terkumpul</span>
+                    <h3 class="card-value positif" id="iuran-terkumpul">Rp 0</h3>
+                    <span class="card-note" id="iuran-terkumpul-note">Target bulan ini: Rp 0</span>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Anggota Lunas</span>
+                    <h3 class="card-value" id="iuran-lunas-count">0 / 0</h3>
+                    <span class="card-note" id="iuran-lunas-note">Belum ada anggota terdaftar</span>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Sisa Belum Tertagih</span>
+                    <h3 class="card-value negatif" id="iuran-tunggakan">Rp 0</h3>
+                    <span class="card-note" id="iuran-tunggakan-note">0 anggota belum lunas</span>
+                </div>
+            </section>
+
+            <section class="iuran-grid-2">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Pengaturan Nominal Iuran</h2>
+                        <span class="panel-subtitle">Nilai default per anggota setiap bulan</span>
+                    </div>
+
+                    <form id="form-pengaturan-iuran" class="iuran-stack">
+                        <div class="form-group">
+                            <label for="input-nominal-default">Nominal Iuran Bulanan (Rp)</label>
+                            <input type="number" id="input-nominal-default" class="input-control"
+                                placeholder="Contoh: 20000" min="0" step="1" required>
+                        </div>
+
+                        <p class="iuran-hint">
+                            Nominal ini dipakai otomatis sebagai isian awal saat mencatat pembayaran dan menghitung
+                            target iuran bulanan. Kamu tetap bisa mengubah nominal per orang saat mencatat bayar (misal
+                            bayar lebih atau dicicil).
+                        </p>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Simpan Nominal</button>
+                            <span id="pesan-pengaturan" class="form-feedback"></span>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Tambah Anggota Baru</h2>
+                        <span class="panel-subtitle">Daftarkan anggota agar masuk checklist iuran bulanan</span>
+                    </div>
+
+                    <form id="form-anggota" class="iuran-stack">
+                        <div class="form-group">
+                            <label for="input-nama-anggota">Nama Anggota</label>
+                            <input type="text" id="input-nama-anggota" class="input-control"
+                                placeholder="Contoh: Siti Aminah" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="input-jabatan-anggota">Divisi / Jabatan (opsional)</label>
+                            <input type="text" id="input-jabatan-anggota" class="input-control"
+                                placeholder="Contoh: Divisi Acara">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="input-kontak-anggota">No. WA / Kontak (opsional)</label>
+                            <input type="text" id="input-kontak-anggota" class="input-control"
+                                placeholder="Contoh: 0812xxxxxxxx">
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Tambah Anggota</button>
+                            <span id="pesan-anggota" class="form-feedback"></span>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="panel table-section">
+                <div class="panel-header panel-header-flex">
+                    <div>
+                        <h2 id="judul-periode-aktif">Checklist Iuran</h2>
+                        <span class="panel-subtitle" id="jumlah-iuran-info">Memeriksa sesi login...</span>
+                    </div>
+
+                    <div class="table-controls">
+                        <input type="month" id="pilih-periode" class="input-control" title="Pilih bulan iuran">
+                        <input type="text" id="cari-anggota" class="input-control"
+                            placeholder="Cari nama atau divisi...">
+                        <select id="filter-status-iuran" class="input-control">
+                            <option value="semua">Semua Status</option>
+                            <option value="belum">Belum Lunas</option>
+                            <option value="lunas">Lunas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="progress-wrap">
+                    <div class="progress-head">
+                        <span>Progres Pelunasan</span>
+                        <strong id="progress-iuran-label">0%</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progress-iuran-fill"></div>
+                    </div>
+                </div>
+
+                <span id="pesan-tabel-iuran" class="form-feedback"
+                    style="display: inline-block; margin-bottom: 8px;"></span>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Anggota</th>
+                                <th class="text-right">Nominal</th>
+                                <th>Status</th>
+                                <th>Tgl Bayar</th>
+                                <th>Catatan</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-iuran"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="modal-bayar" role="dialog" aria-modal="true" aria-labelledby="judul-modal-bayar">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="judul-modal-bayar">Catat Pembayaran Iuran</h3>
+                <button type="button" class="modal-close" id="tutup-modal-x" aria-label="Tutup">&times;</button>
+            </div>
+
+            <div class="modal-summary">
+                <div>Anggota: <strong id="bayar-info-anggota">-</strong></div>
+                <div>Periode: <strong id="bayar-info-periode">-</strong></div>
+            </div>
+
+            <form id="form-bayar" class="iuran-stack">
+                <div class="form-group">
+                    <label for="bayar-tanggal">Tanggal Bayar</label>
+                    <input type="date" id="bayar-tanggal" class="input-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="bayar-nominal">Nominal Dibayar (Rp)</label>
+                    <input type="number" id="bayar-nominal" class="input-control" placeholder="Contoh: 20000" min="1"
+                        step="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="bayar-keterangan">Keterangan</label>
+                    <input type="text" id="bayar-keterangan" class="input-control"
+                        placeholder="Contoh: Iuran Bulan Desember 2026" required>
+                </div>
+
+                <label class="checkbox-row" for="bayar-sinkron">
+                    <input type="checkbox" id="bayar-sinkron" checked>
+                    <span>Otomatis catat sebagai <strong>Pemasukan (kategori Iuran)</strong> di Dashboard & Buku
+                        Kas</span>
+                </label>
+
+                <span id="pesan-bayar" class="form-feedback"></span>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="btn-batal-modal">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan Pembayaran</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Library Supabase JS v2 & Konfigurasi (window.SIK) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="iuran anggota.js"></script>
+</body>
+
+</html>

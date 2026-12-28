@@ -35,23 +35,23 @@
                 <a href="pemasukan.html">Pemasukan</a>
                 <!-- class="active" menandakan halaman Pengeluaran sedang dibuka -->
                 <a href="pengeluaran.html" class="active">Pengeluaran</a>
-                <a href="#">Manajemen Kas</a>
-                <a href="#">Iuran Anggota</a>
-                <a href="#">Laporan</a>
+                <a href="manajemen kas.html">Manajemen Kas</a>
+                <a href="iuran anggota.html">Iuran Anggota</a>
+                <a href="laporan.html">Laporan</a>
             </nav>
         </aside>
 
         <!-- === BAGIAN: KONTEN UTAMA (KANAN) === -->
         <main class="main-content">
 
-            <!-- Judul halaman & label peran -->
+            <!-- Judul halaman & label peran (tombol Keluar otomatis dipasang supabase-config.js) -->
             <header class="topbar">
                 <h1>Catat Pengeluaran</h1>
                 <div class="user-badge">Bendahara Tingkat Pertama</div>
             </header>
 
             <!-- === RUANGAN 1: 3 KARTU RINGKASAN PENGELUARAN ===
-                 Fungsi: Menampilkan rangkuman khusus uang keluar dari localStorage. -->
+                 Fungsi: Menampilkan rangkuman khusus uang keluar dari database Supabase. -->
             <section class="cards">
                 <!-- Kartu 1: Total seluruh pengeluaran dari awal sampai sekarang -->
                 <div class="card">
@@ -71,7 +71,7 @@
                 <div class="card">
                     <span class="card-label">Jumlah Transaksi Keluar</span>
                     <h3 class="card-value" id="pengeluaran-jumlah">0</h3>
-                    <span class="card-note">Catatan tersimpan di browser</span>
+                    <span class="card-note">Catatan tersimpan di Supabase</span>
                 </div>
             </section>
 
@@ -80,7 +80,7 @@
             <section class="panel table-section">
                 <div class="panel-header">
                     <h2>Tambah Pengeluaran Baru</h2>
-                    <span class="panel-subtitle">Data yang disimpan akan tersimpan di browser (localStorage)</span>
+                    <span class="panel-subtitle">Data yang disimpan langsung tersimpan ke database Supabase</span>
                 </div>
 
                 <!-- Form pengisian; proses simpan ditangani oleh pengeluaran.js -->
@@ -98,7 +98,7 @@
                             min="1" step="1" required>
                     </div>
 
-                    <!-- Input 3: Pilihan kategori pengeluaran (nanti dipakai grafik donat) -->
+                    <!-- Input 3: Pilihan kategori pengeluaran (dipakai grafik donat di Dashboard) -->
                     <div class="form-group">
                         <label for="input-kategori">Kategori</label>
                         <select id="input-kategori" class="input-control" required>
@@ -111,7 +111,7 @@
                         </select>
                     </div>
 
-                    <!-- Input 4 (BARU): Nama orang yang melakukan pengeluaran -->
+                    <!-- Input 4: Nama orang yang melakukan pengeluaran -->
                     <div class="form-group form-full">
                         <label for="input-nama">Nama (Pelaku Pengeluaran)</label>
                         <input type="text" id="input-nama" class="input-control" placeholder="Contoh: Budi Santoso"
@@ -127,7 +127,8 @@
 
                     <!-- Tombol simpan & teks pemberitahuan sukses/gagal -->
                     <div class="form-actions form-full">
-                        <button type="submit" class="btn-primary">Simpan Pengeluaran</button>
+                        <button type="submit" id="btn-simpan-pengeluaran" class="btn-primary">Simpan
+                            Pengeluaran</button>
                         <span id="pesan-form" class="form-feedback"></span>
                     </div>
                 </form>
@@ -139,7 +140,7 @@
                 <div class="panel-header panel-header-flex">
                     <div>
                         <h2>Riwayat Pengeluaran</h2>
-                        <span class="panel-subtitle" id="jumlah-pengeluaran">Belum ada data pengeluaran</span>
+                        <span class="panel-subtitle" id="jumlah-pengeluaran">Memeriksa sesi login...</span>
                     </div>
 
                     <!-- Kotak pencarian khusus di halaman pengeluaran (bisa cari nama, keterangan, atau kategori) -->
@@ -154,7 +155,7 @@
                         <thead>
                             <tr>
                                 <th>Tanggal</th>
-                                <!-- Kolom baru untuk nama pelaku pengeluaran -->
+                                <!-- Kolom nama pelaku pengeluaran -->
                                 <th>Nama</th>
                                 <th>Keterangan</th>
                                 <th>Kategori</th>
@@ -171,7 +172,11 @@
         </main>
     </div>
 
-    <!-- Menghubungkan file logika khusus halaman pengeluaran -->
+    <!-- Library Supabase JS v2 (harus dimuat sebelum supabase-config.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Konfigurasi koneksi Supabase & penjaga login (window.SIK) -->
+    <script src="supabase-config.js"></script>
+    <!-- Menghubungkan file logika khusus halaman pengeluaran; harus paling bawah -->
     <script src="pengeluaran.js"></script>
 </body>
 

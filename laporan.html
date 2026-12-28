@@ -1,0 +1,519 @@
+<!-- Penanda bahwa file ini menggunakan standar HTML5 -->
+<!DOCTYPE html>
+<html lang="id">
+
+<!-- === BAGIAN: KEPALA HALAMAN (HEAD) ===
+     Fungsi: Memuat style.css utama + gaya tambahan & tata letak cetak PDF (@media print). -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan - SIkeuangan</title>
+    <!-- Memakai style.css yang sama agar tampilan seragam dengan halaman lainnya -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Gaya tambahan khusus halaman Laporan (tanpa mengubah style.css) -->
+    <style>
+        .lap-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+
+        .lap-range-group {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            grid-column: span 2;
+        }
+
+        .lap-hidden {
+            display: none !important;
+        }
+
+        .lap-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+
+        .lap-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .ikhtisar-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .ikhtisar-item {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ikhtisar-label {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .ikhtisar-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .ikhtisar-sub {
+            font-size: 0.78rem;
+            color: #64748b;
+        }
+
+        .lap-tfoot td {
+            background-color: #f8fafc;
+            font-weight: 700;
+            border-top: 2px solid #cbd5e1;
+            color: #0f172a;
+        }
+
+        .lap-tfoot tr.grand-total td {
+            background-color: #ecfdf5;
+            border-top: 1px solid #a7f3d0;
+        }
+
+        /* Bagian khusus saat dicetak (disembunyikan di layar normal) */
+        .print-header,
+        .print-signature {
+            display: none;
+        }
+
+        @media (max-width: 960px) {
+            .lap-filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .lap-range-group {
+                grid-column: span 2;
+            }
+
+            .lap-grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .ikhtisar-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .lap-filter-grid,
+            .lap-range-group,
+            .ikhtisar-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lap-range-group {
+                grid-column: span 1;
+            }
+        }
+
+        /* === ATURAN CETAK / SIMPAN PDF === */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 14mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .sidebar,
+            .topbar,
+            .no-print {
+                display: none !important;
+            }
+
+            .layout {
+                display: block !important;
+            }
+
+            .main-content {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            .print-header {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                border-bottom: 2px solid #0f172a;
+                padding-bottom: 12px;
+                margin-bottom: 18px;
+            }
+
+            .print-brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .print-logo {
+                width: 48px;
+                height: 48px;
+                object-fit: cover;
+                border-radius: 8px;
+            }
+
+            .print-brand h1 {
+                margin: 0;
+                font-size: 1.25rem;
+                color: #0f172a;
+            }
+
+            .print-brand p {
+                margin: 2px 0 0;
+                font-size: 0.85rem;
+                color: #475569;
+            }
+
+            .print-meta {
+                text-align: right;
+                font-size: 0.82rem;
+                color: #334155;
+            }
+
+            .cards {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 10px !important;
+            }
+
+            .lap-grid-2 {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 12px !important;
+            }
+
+            .ikhtisar-grid {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 8px !important;
+            }
+
+            .panel,
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .table-wrapper {
+                overflow: visible !important;
+            }
+
+            .data-table th,
+            .data-table td {
+                font-size: 0.78rem !important;
+                padding: 7px 8px !important;
+            }
+
+            .print-signature {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 32px;
+                margin-top: 28px;
+                text-align: center;
+                font-size: 0.86rem;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .sign-space {
+                height: 62px;
+            }
+        }
+    </style>
+</head>
+
+<!-- === BAGIAN: ISI HALAMAN (BODY) === -->
+
+<body>
+    <div class="layout">
+
+        <!-- === BAGIAN: SIDEBAR KIRI === -->
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="LOGO SIkeuangan.jpeg" alt="Logo SIMKO" class="logo">
+                <div>
+                    <h2>SIkeuangan</h2>
+                    <p>Dasbor keuangan sederhana</p>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <a href="index.html">Dashboard</a>
+                <a href="pemasukan.html">Pemasukan</a>
+                <a href="pengeluaran.html">Pengeluaran</a>
+                <a href="manajemen kas.html">Manajemen Kas</a>
+                <a href="iuran anggota.html">Iuran Anggota</a>
+                <!-- class="active" menandakan halaman Laporan sedang dibuka -->
+                <a href="laporan.html" class="active">Laporan</a>
+            </nav>
+        </aside>
+
+        <!-- === BAGIAN: KONTEN UTAMA (KANAN) === -->
+        <main class="main-content">
+
+            <!-- === KOP CETAK (hanya muncul saat dicetak / disimpan PDF) === -->
+            <div class="print-header">
+                <div class="print-brand">
+                    <img src="LOGO SIkeuangan.jpeg" alt="Logo SIkeuangan" class="print-logo">
+                    <div>
+                        <h1>LAPORAN KEUANGAN SIKEUANGAN</h1>
+                        <p id="print-periode">Periode: -</p>
+                    </div>
+                </div>
+                <div class="print-meta">
+                    <div>Bendahara Tingkat Pertama</div>
+                    <div id="print-tanggal-cetak">Dicetak: -</div>
+                </div>
+            </div>
+
+            <!-- Header atas halaman di layar -->
+            <header class="topbar">
+                <h1>Laporan Keuangan</h1>
+                <div class="user-badge">Bendahara Tingkat Pertama</div>
+            </header>
+
+            <!-- === PANEL FILTER & TOMBOL EKSPOR (disembunyikan saat cetak) === -->
+            <section class="panel no-print" style="margin-bottom: 20px;">
+                <div class="panel-header">
+                    <h2>Pengaturan Periode & Ekspor</h2>
+                    <span class="panel-subtitle">Pilih periode laporan lalu cetak PDF atau unduh CSV untuk Excel</span>
+                </div>
+
+                <div class="lap-filter-grid">
+                    <div class="form-group">
+                        <label for="filter-mode">Jenis Periode</label>
+                        <select id="filter-mode" class="input-control">
+                            <option value="bulan">Per Bulan</option>
+                            <option value="rentang">Rentang Tanggal</option>
+                            <option value="semua">Semua Waktu</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="wrap-bulan">
+                        <label for="filter-bulan">Pilih Bulan</label>
+                        <input type="month" id="filter-bulan" class="input-control">
+                    </div>
+
+                    <div class="lap-range-group lap-hidden" id="wrap-rentang">
+                        <div class="form-group">
+                            <label for="filter-dari">Dari Tanggal</label>
+                            <input type="date" id="filter-dari" class="input-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-sampai">Sampai Tanggal</label>
+                            <input type="date" id="filter-sampai" class="input-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filter-jenis">Filter Rincian Tabel</label>
+                        <select id="filter-jenis" class="input-control">
+                            <option value="semua">Semua Jenis</option>
+                            <option value="Pemasukan">Hanya Pemasukan</option>
+                            <option value="Pengeluaran">Hanya Pengeluaran</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="lap-actions">
+                    <button type="button" class="btn-primary" id="btn-cetak">Cetak / Simpan PDF</button>
+                    <button type="button" class="btn-secondary" id="btn-csv">Unduh CSV (Excel)</button>
+                    <span id="pesan-laporan" class="form-feedback"></span>
+                </div>
+            </section>
+
+            <!-- === RUANGAN 1: 3 KARTU RINGKASAN PERIODE === -->
+            <section class="cards">
+                <div class="card">
+                    <span class="card-label">Total Pemasukan</span>
+                    <h3 class="card-value positif" id="lap-total-masuk">Rp 0</h3>
+                    <span class="card-note" id="lap-note-masuk">0 transaksi masuk</span>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Total Pengeluaran</span>
+                    <h3 class="card-value negatif" id="lap-total-keluar">Rp 0</h3>
+                    <span class="card-note" id="lap-note-keluar">0 transaksi keluar</span>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Surplus / Defisit Periode</span>
+                    <h3 class="card-value" id="lap-selisih">Rp 0</h3>
+                    <span class="card-note" id="lap-note-saldo">Pemasukan dikurangi pengeluaran</span>
+                </div>
+            </section>
+
+            <!-- === RUANGAN 2: REKAP PER KATEGORI === -->
+            <section class="lap-grid-2">
+                <!-- Rekap Pemasukan -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Pemasukan per Kategori</h2>
+                        <span class="panel-subtitle">Proporsi sumber dana pada periode terpilih</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Kategori</th>
+                                    <th class="text-center">Jml</th>
+                                    <th class="text-right">Total</th>
+                                    <th class="text-right">Porsi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-kat-masuk"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Rekap Pengeluaran -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Pengeluaran per Kategori</h2>
+                        <span class="panel-subtitle">Proporsi penggunaan dana pada periode terpilih</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Kategori</th>
+                                    <th class="text-center">Jml</th>
+                                    <th class="text-right">Total</th>
+                                    <th class="text-right">Porsi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-kat-keluar"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- === RUANGAN 3: IKHTISAR SALDO, KAS FISIK & IURAN === -->
+            <section class="panel table-section">
+                <div class="panel-header">
+                    <h2>Ikhtisar Saldo & Keterangan Tambahan</h2>
+                    <span class="panel-subtitle">Ringkasan posisi kas keseluruhan hingga akhir periode yang
+                        dipilih</span>
+                </div>
+
+                <div class="ikhtisar-grid">
+                    <div class="ikhtisar-item">
+                        <span class="ikhtisar-label">Saldo Awal (Sebelum Periode)</span>
+                        <span class="ikhtisar-value" id="info-saldo-awal">Rp 0</span>
+                    </div>
+                    <div class="ikhtisar-item">
+                        <span class="ikhtisar-label">Mutasi Bersih Periode</span>
+                        <span class="ikhtisar-value" id="info-mutasi-bersih">Rp 0</span>
+                    </div>
+                    <div class="ikhtisar-item">
+                        <span class="ikhtisar-label">Saldo Akhir s/d Periode</span>
+                        <span class="ikhtisar-value" id="info-saldo-akhir">Rp 0</span>
+                    </div>
+                    <div class="ikhtisar-item">
+                        <span class="ikhtisar-label" id="info-iuran-label">Status Iuran Anggota</span>
+                        <span class="ikhtisar-value" id="info-iuran-nilai">-</span>
+                    </div>
+                    <div class="ikhtisar-item" style="grid-column: span 2;">
+                        <span class="ikhtisar-label">Rekonsiliasi Kas Fisik Terakhir (Manajemen Kas)</span>
+                        <span class="ikhtisar-value" id="info-kas-fisik">Belum dicatat</span>
+                        <span class="ikhtisar-sub" id="info-kas-fisik-sub">Isi pengecekan kas tunai & rekening di menu
+                            Manajemen Kas.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- === RUANGAN 4: TABEL RINCIAN TRANSAKSI LAPORAN === -->
+            <section class="panel table-section">
+                <div class="panel-header">
+                    <h2 id="judul-rincian">Rincian Transaksi</h2>
+                    <span class="panel-subtitle" id="jumlah-rincian">Memuat data...</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nama</th>
+                                <th>Keterangan</th>
+                                <th>Kategori</th>
+                                <th>Jenis</th>
+                                <th class="text-right">Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-rincian"></tbody>
+                        <tfoot class="lap-tfoot" id="tfoot-rincian"></tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- === BLOK TANDA TANGAN (hanya muncul saat dicetak / PDF) === -->
+            <div class="print-signature">
+                <div>
+                    <div>Mengetahui,</div>
+                    <div><strong>Ketua Organisasi</strong></div>
+                    <div class="sign-space"></div>
+                    <div>( ________________________ )</div>
+                </div>
+                <div>
+                    <div id="print-ttd-tanggal">-</div>
+                    <div><strong>Bendahara Tingkat Pertama</strong></div>
+                    <div class="sign-space"></div>
+                    <div>( ________________________ )</div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Library Supabase JS v2 & Konfigurasi (window.SIK) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="laporan.js"></script>
+</body>
+
+</html>

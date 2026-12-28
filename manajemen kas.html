@@ -1,0 +1,364 @@
+<!-- Penanda bahwa file ini menggunakan standar HTML5 -->
+<!DOCTYPE html>
+<html lang="id">
+
+<!-- === BAGIAN: KEPALA HALAMAN (HEAD) ===
+     Fungsi: Memuat style.css utama + sedikit gaya tambahan khusus Manajemen Kas. -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Kas - SIkeuangan</title>
+    <!-- Memakai style.css yang sama agar desain seragam dengan halaman lainnya -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Gaya tambahan kecil khusus halaman Manajemen Kas (tanpa mengubah style.css) -->
+    <style>
+        .kas-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .kas-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .rekon-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.92rem;
+        }
+
+        .rekon-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rekon-row.total {
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 6px 0 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #10b981;
+            border-radius: 999px;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .progress-fill.warn {
+            background-color: #f59e0b;
+        }
+
+        .progress-fill.danger {
+            background-color: #ef4444;
+        }
+
+        .kas-meta {
+            font-size: 0.82rem;
+            color: #64748b;
+        }
+
+        .status-ok {
+            color: #059669;
+            font-weight: 600;
+        }
+
+        .status-warn {
+            color: #d97706;
+            font-weight: 600;
+        }
+
+        .status-danger {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .saldo-row-awal td {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        @media (max-width: 900px) {
+            .kas-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<!-- === BAGIAN: ISI HALAMAN (BODY) === -->
+
+<body>
+    <div class="layout">
+
+        <!-- === BAGIAN: SIDEBAR KIRI === -->
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="LOGO SIkeuangan.jpeg" alt="Logo SIMKO" class="logo">
+                <div>
+                    <h2>SIkeuangan</h2>
+                    <p>Dasbor keuangan sederhana</p>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <a href="index.html">Dashboard</a>
+                <a href="pemasukan.html">Pemasukan</a>
+                <a href="pengeluaran.html">Pengeluaran</a>
+                <!-- class="active" menandakan halaman Manajemen Kas sedang dibuka -->
+                <a href="manajemen kas.html" class="active">Manajemen Kas</a>
+                <a href="iuran anggota.html">Iuran Anggota</a>
+                <a href="laporan.html">Laporan</a>
+            </nav>
+        </aside>
+
+        <!-- === BAGIAN: KONTEN UTAMA (KANAN) === -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <h1>Manajemen Kas</h1>
+                <div class="user-badge">Bendahara Tingkat Pertama</div>
+            </header>
+
+            <!-- === RUANGAN 1: 3 KARTU RINGKASAN POSISI KAS === -->
+            <section class="cards">
+                <div class="card">
+                    <span class="card-label">Saldo Sistem Saat Ini</span>
+                    <h3 class="card-value" id="kas-saldo-sistem">Rp 0</h3>
+                    <span class="card-note positif" id="kas-status-sistem">Sinkron dengan Dashboard</span>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Total Kas Fisik (Tunai + Bank)</span>
+                    <h3 class="card-value" id="kas-total-fisik">Rp 0</h3>
+                    <span class="card-note" id="kas-selisih-label">Belum dilakukan pengecekan</span>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Pencapaian Target Kas</span>
+                    <h3 class="card-value" id="kas-persen-target">-</h3>
+                    <span class="card-note" id="kas-target-note">Target belum diatur</span>
+                </div>
+            </section>
+
+            <!-- === RUANGAN 2: REKONSILIASI & TARGET KAS === -->
+            <section class="kas-grid-2">
+                <!-- Panel Kiri: Cek Posisi Kas (Tunai vs Rekening/E-Wallet) -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Cek & Rekonsiliasi Kas</h2>
+                        <span class="panel-subtitle">Cocokkan uang fisik dengan catatan sistem</span>
+                    </div>
+
+                    <form id="form-posisi-kas" class="kas-stack">
+                        <div class="form-group">
+                            <label for="input-tunai">Uang Tunai di Tangan (Rp)</label>
+                            <input type="number" id="input-tunai" class="input-control" placeholder="Contoh: 250000"
+                                min="0" step="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="input-bank">Saldo Rekening / E-Wallet (Rp)</label>
+                            <input type="number" id="input-bank" class="input-control" placeholder="Contoh: 750000"
+                                min="0" step="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="input-catatan-posisi">Catatan Lokasi Penyimpanan (opsional)</label>
+                            <input type="text" id="input-catatan-posisi" class="input-control"
+                                placeholder="Contoh: Kas kecil bendahara & QRIS/BRI">
+                        </div>
+
+                        <!-- Rincian perbandingan langsung -->
+                        <div class="rekon-box">
+                            <div class="rekon-row">
+                                <span>Saldo Catatan Sistem</span>
+                                <strong id="rekon-sistem">Rp 0</strong>
+                            </div>
+                            <div class="rekon-row">
+                                <span>Total Uang Fisik</span>
+                                <strong id="rekon-fisik">Rp 0</strong>
+                            </div>
+                            <div class="rekon-row total">
+                                <span>Selisih (Fisik - Sistem)</span>
+                                <span id="rekon-selisih">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="btn-simpan-posisi" class="btn-primary">Simpan Posisi Kas</button>
+                            <span id="pesan-posisi" class="form-feedback"></span>
+                        </div>
+                        <span class="kas-meta" id="info-update-posisi">Belum pernah disimpan.</span>
+                    </form>
+                </div>
+
+                <!-- Panel Kanan: Pengaturan Target & Batas Saldo Minimum -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Target & Batas Saldo Minimum</h2>
+                        <span class="panel-subtitle">Pantau kesiapan dana cadangan organisasi</span>
+                    </div>
+
+                    <form id="form-target-kas" class="kas-stack">
+                        <div class="form-group">
+                            <label for="input-target-kas">Target Saldo Kas (Rp)</label>
+                            <input type="number" id="input-target-kas" class="input-control"
+                                placeholder="Contoh: 2000000" min="0" step="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="input-saldo-minimum">Batas Saldo Minimum (Rp)</label>
+                            <input type="number" id="input-saldo-minimum" class="input-control"
+                                placeholder="Contoh: 500000" min="0" step="1" required>
+                        </div>
+
+                        <div class="rekon-box">
+                            <div class="rekon-row">
+                                <span>Progres Target</span>
+                                <strong id="progress-label">0%</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                            <span class="kas-meta" id="target-status-note">Isi nominal target untuk mulai memantau
+                                progres.</span>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="btn-simpan-target" class="btn-primary">Simpan Target</button>
+                            <span id="pesan-target" class="form-feedback"></span>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- === RUANGAN 3: CATAT SALDO AWAL / PENYESUAIAN KAS === -->
+            <section class="panel table-section">
+                <div class="panel-header">
+                    <h2>Catat Saldo Awal / Penyesuaian Kas</h2>
+                    <span class="panel-subtitle">Otomatis masuk ke riwayat transaksi (Supabase) dan tersinkron
+                        dengan Dashboard</span>
+                </div>
+
+                <form id="form-penyesuaian" class="form-grid">
+                    <div class="form-group">
+                        <label for="input-tanggal">Tanggal</label>
+                        <input type="date" id="input-tanggal" class="input-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-jenis-kas">Jenis Penyesuaian</label>
+                        <select id="input-jenis-kas" class="input-control" required>
+                            <option value="Pemasukan">Tambah Kas / Saldo Awal (+)</option>
+                            <option value="Pengeluaran">Kurangi Kas / Koreksi Keluar (-)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-kategori-kas">Kategori</label>
+                        <select id="input-kategori-kas" class="input-control" required>
+                            <option value="Saldo Awal">Saldo Awal</option>
+                            <option value="Penyesuaian Kas">Penyesuaian Kas</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-nominal-kas">Nominal (Rp)</label>
+                        <input type="number" id="input-nominal-kas" class="input-control" placeholder="Contoh: 500000"
+                            min="1" step="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-nama-kas">Nama (Penanggung Jawab)</label>
+                        <input type="text" id="input-nama-kas" class="input-control"
+                            placeholder="Contoh: Bendahara Periode Sebelumnya" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-keterangan-kas">Keterangan</label>
+                        <input type="text" id="input-keterangan-kas" class="input-control"
+                            placeholder="Contoh: Saldo awal periode 2026" required>
+                    </div>
+
+                    <div class="form-actions form-full">
+                        <button type="submit" id="btn-simpan-penyesuaian" class="btn-primary">Catat ke Buku Kas</button>
+                        <span id="pesan-penyesuaian" class="form-feedback"></span>
+                    </div>
+                </form>
+                <p class="kas-meta" style="margin-top: 10px;">
+                    Catatan yang disimpan di sini dapat dilihat atau dihapus lewat halaman <strong>Pemasukan</strong>
+                    (untuk penambahan) atau <strong>Pengeluaran</strong> (untuk pengurangan).
+                </p>
+            </section>
+
+            <!-- === RUANGAN 4: BUKU KAS UMUM (MUTASI & SALDO BERJALAN) === -->
+            <section class="panel table-section">
+                <div class="panel-header panel-header-flex">
+                    <div>
+                        <h2>Buku Kas Umum</h2>
+                        <span class="panel-subtitle" id="jumlah-buku-kas">Memeriksa sesi login...</span>
+                    </div>
+
+                    <div class="table-controls">
+                        <input type="text" id="cari-buku-kas" class="input-control"
+                            placeholder="Cari nama atau keterangan...">
+                        <select id="filter-bulan-kas" class="input-control">
+                            <option value="semua">Semua Bulan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nama</th>
+                                <th>Keterangan</th>
+                                <th class="text-right">Masuk</th>
+                                <th class="text-right">Keluar</th>
+                                <th class="text-right">Saldo Berjalan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-buku-kas"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Library Supabase JS v2 (harus dimuat sebelum supabase-config.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Konfigurasi koneksi Supabase & penjaga login (window.SIK) -->
+    <script src="supabase-config.js"></script>
+    <!-- Logika khusus halaman Manajemen Kas; harus paling bawah -->
+    <script src="manajemen kas.js"></script>
+</body>
+
+</html>

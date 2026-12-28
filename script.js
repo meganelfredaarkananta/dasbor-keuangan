@@ -1,40 +1,31 @@
 /* =====================================================================
-   === BAGIAN 1: SUMBER DATA TRANSAKSI (localStorage) ===
-   Fungsi: Membaca seluruh data masuk & keluar dari "laci" yang sama
-           dengan pemasukan.js dan pengeluaran.js (simko_transaksi).
+   === BAGIAN 1: DATA TRANSAKSI & STATUS HALAMAN (Supabase) ===
+   Fungsi: Menyimpan sementara data transaksi yang diambil dari tabel
+           "transaksi" di Supabase lewat helper window.SIK.
    ===================================================================== */
-const STORAGE_KEY = "simko_transaksi";
 const BULAN_INI = "2026-12";
 
-// Membaca seluruh daftar transaksi dari localStorage
-function ambilSemuaTransaksi() {
-    try {
-        const dataTersimpan = localStorage.getItem(STORAGE_KEY);
-        if (!dataTersimpan) return [];
-        const hasil = JSON.parse(dataTersimpan);
-        return Array.isArray(hasil) ? hasil : [];
-    } catch (error) {
-        return [];
-    }
-}
-
-let transaksiData = ambilSemuaTransaksi();
+let transaksiData = [];
+let sudahLogin = false;
+let sedangMemuat = false;
 
 // Menyimpan instance Chart agar aman digambar ulang saat data berubah
 let chartArusKas = null;
 let chartPengeluaran = null;
 
 /* =====================================================================
-   === BAGIAN 2: FUNGSI BANTU (FORMATTER) ===
-   Fungsi: Mengubah angka mentah menjadi format Rupiah & format tanggal rapi.
+   === BAGIAN 2: FUNGSI BANTU (FORMATTER & STATUS TABEL) ===
+   Fungsi: Mengubah angka mentah menjadi format Rupiah, tanggal rapi,
+           dan menampilkan pesan status (memuat / kosong / error).
    ===================================================================== */
 function formatRupiah(angka) {
+    const nilaiBersih = !Number.isFinite(angka) || angka === 0 ? 0 : angka;
     return new Intl.NumberFormat("id-ID", {
         style: "currency",
         currency: "IDR",
         minimumFractionDigits: 0,
         maximumFractionDigits: 0
-    }).format(angka);
+    }).format(nilaiBersih);
 }
 
 function formatTanggal(tanggalStr) {
@@ -43,6 +34,18 @@ function formatTanggal(tanggalStr) {
     const namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     if (!tahun || !bulan || !hari || !namaBulan[bulan - 1]) return tanggalStr;
     return `${hari} ${namaBulan[bulan - 1]} ${tahun}`;
+}
+
+function tampilkanStatusTabel(teks) {
+    const tbody = document.getElementById("tabel-transaksi");
+    tbody.innerHTML = "";
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6; // 6 kolom: Tanggal, Nama, Keterangan, Kategori, Jenis, Nominal
+    td.className = "empty-state";
+    td.textContent = teks;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
 }
 
 /* =====================================================================
@@ -251,7 +254,11 @@ function renderTabel() {
             const cocokBulan = bulanDipilih === "semua" || (item.tanggal || "").startsWith(bulanDipilih);
             return cocokTeks && cocokJenis && cocokBulan;
         })
-        .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+        .sort((a, b) => {
+            const bandingTgl = (b.tanggal || "").localeCompare(a.tanggal || "");
+            if (bandingTgl !== 0) return bandingTgl;
+            return (b.createdAt || "").localeCompare(a.createdAt || "");
+        });
 
     const tbody = document.getElementById("tabel-transaksi");
     tbody.innerHTML = "";
@@ -262,16 +269,11 @@ function renderTabel() {
             : `Menampilkan ${hasilFilter.length} dari ${transaksiData.length} transaksi`;
 
     if (hasilFilter.length === 0) {
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 6; // 6 kolom: Tanggal, Nama, Keterangan, Kategori, Jenis, Nominal
-        td.className = "empty-state";
-        td.textContent =
+        tampilkanStatusTabel(
             transaksiData.length === 0
-                ? "Belum ada transaksi. Data akan muncul di sini setelah ada input."
-                : "Tidak ada transaksi yang cocok dengan filter.";
-        tr.appendChild(td);
-        tbody.appendChild(tr);
+                ? "Belum ada transaksi di database. Data akan muncul di sini setelah ada input."
+                : "Tidak ada transaksi yang cocok dengan filter."
+        );
         return;
     }
 
@@ -281,7 +283,7 @@ function renderTabel() {
         const tdTanggal = document.createElement("td");
         tdTanggal.textContent = formatTanggal(item.tanggal);
 
-        // Menampilkan nama penyetor / pelaku (tanda "-" untuk data lama tanpa nama)
+        // Menampilkan nama penyetor / pelaku
         const tdNama = document.createElement("td");
         tdNama.textContent = item.nama || "-";
 
@@ -311,30 +313,75 @@ function renderTabel() {
 }
 
 /* =====================================================================
-   === BAGIAN 7: MENJALANKAN FUNGSI & MENGAKTIFKAN INTERAKSI ===
-   Fungsi: Memuat seluruh tampilan dan menjaga data tetap sinkron.
+   === BAGIAN 7: AMBIL DATA DARI SUPABASE & INISIALISASI ===
+   Fungsi: Memastikan pengguna sudah login, memuat transaksi dari server,
+           dan menyegarkan data saat kembali ke tab ini.
    ===================================================================== */
-function muatUlangDashboard() {
-    transaksiData = ambilSemuaTransaksi();
-    renderKartuRingkasan();
-    renderTabel();
+async function muatUlangDashboard() {
+    if (!sudahLogin || sedangMemuat) return;
+    sedangMemuat = true;
 
-    if (typeof Chart !== "undefined") {
-        renderGrafikArusKas();
-        renderGrafikPengeluaran();
+    const infoJumlah = document.getElementById("jumlah-transaksi");
+    infoJumlah.textContent = "Memuat data dari Supabase...";
+    if (transaksiData.length === 0) {
+        tampilkanStatusTabel("Memuat data transaksi...");
+    }
+
+    try {
+        transaksiData = await window.SIK.fetchAllTransaksi();
+        renderKartuRingkasan();
+        renderTabel();
+
+        if (typeof Chart !== "undefined") {
+            renderGrafikArusKas();
+            renderGrafikPengeluaran();
+        }
+    } catch (error) {
+        console.error("Gagal memuat transaksi dari Supabase:", error);
+        infoJumlah.textContent = "Gagal memuat data dari Supabase";
+        tampilkanStatusTabel(error?.message || "Tidak bisa mengambil data. Periksa koneksi internet.");
+    } finally {
+        sedangMemuat = false;
     }
 }
 
-muatUlangDashboard();
+async function inisialisasiDashboard() {
+    if (typeof window.SIK === "undefined") {
+        document.getElementById("jumlah-transaksi").textContent = "Konfigurasi Supabase belum dimuat";
+        tampilkanStatusTabel("Pastikan file supabase-config.js berada di folder yang sama.");
+        return;
+    }
 
-document.getElementById("cari-transaksi").addEventListener("input", renderTabel);
-document.getElementById("filter-jenis").addEventListener("change", renderTabel);
-document.getElementById("filter-bulan").addEventListener("change", renderTabel);
+    try {
+        const session = await window.SIK.requireAuth();
+        if (!session) return; // Belum login -> otomatis diarahkan ke login.html
 
-// Sinkronisasi otomatis saat kembali dari cache browser atau ada input dari tab lain
+        sudahLogin = true;
+        await muatUlangDashboard();
+    } catch (error) {
+        console.error("Gagal memeriksa sesi login:", error);
+        document.getElementById("jumlah-transaksi").textContent = "Gagal memeriksa sesi login";
+        tampilkanStatusTabel(error?.message || "Terjadi kendala saat menghubungkan ke Supabase.");
+    }
+}
+
+// Event pencarian & filter
+document.getElementById("cari-transaksi").addEventListener("input", () => {
+    if (sudahLogin && !sedangMemuat) renderTabel();
+});
+document.getElementById("filter-jenis").addEventListener("change", () => {
+    if (sudahLogin && !sedangMemuat) renderTabel();
+});
+document.getElementById("filter-bulan").addEventListener("change", () => {
+    if (sudahLogin && !sedangMemuat) renderTabel();
+});
+
+// Sinkronisasi ulang saat kembali dari cache browser atau berpindah tab
 window.addEventListener("pageshow", (event) => {
-    if (event.persisted) muatUlangDashboard();
+    if (event.persisted && sudahLogin) muatUlangDashboard();
 });
-window.addEventListener("storage", (event) => {
-    if (event.key === STORAGE_KEY) muatUlangDashboard();
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && sudahLogin) muatUlangDashboard();
 });
+
+inisialisasiDashboard();
